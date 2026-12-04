@@ -1,7 +1,7 @@
 import http from 'k6/http';
 import { check } from 'k6';
 
-const URL = __ENV.TARGET_URL || 'http://192.168.49.2:31485/compute'
+const URL = __ENV.TARGET_URL || 'http://localhost:8080/compute'
 
 export const options = {
   scenarios: {
@@ -11,7 +11,7 @@ export const options = {
       timeUnit: '1s',
       duration: '60s',
       preAllocatedVUs: 50,
-      maxVUs: 1000,
+      maxVUs: 500,
     },
   },
   thresholds: {
