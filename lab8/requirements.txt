@@ -1,0 +1,6 @@
+flask
+redis
+prometheus-client
+gunicorn
+psycopg[binary,pool]>=3.1
+pika
