@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: cache-app-worker
-        image: cache-app:lab8
+        image: cache-app:lab9
         imagePullPolicy: IfNotPresent
         command: ["python", "-m", "worker.worker"]
         env:

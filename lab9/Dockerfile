@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY ./cache-app/cache-app.py ./ 
 COPY worker/ ./worker/ 
 COPY ./shared/ ./shared
+COPY ./recommendation/ ./recommendation/
 
 EXPOSE 8000
 

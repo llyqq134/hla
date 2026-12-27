@@ -12,6 +12,7 @@ from prometheus_client import Counter, Gauge, Histogram, generate_latest
 from psycopg import Error
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool, PoolTimeout
+from shared import resilience
 from shared.tasks import run_task
 
 app = Flask(__name__)
@@ -49,7 +50,7 @@ for status in ("429", "503"):
 
 @app.before_request
 def check_capacity():
-    if request.endpoint not in {"task_sync", "task_async", "get_orders", "get_data"}:
+    if request.endpoint not in {"task_sync", "task_async", "get_orders", "get_data", "recommendations"}:
         return
 
     g.request_started = time.perf_counter()
@@ -78,6 +79,8 @@ def record_response(response):
         status = str(response.status_code)
         elapsed = time.perf_counter() - g.request_started
         REQUEST_DURATION.labels(PROTECTION_MODE, status).observe(elapsed)
+        if request.endpoint == "recommendations":
+            resilience.DURATION.labels(resilience.MODE, status).observe(elapsed)
         if 200 <= response.status_code < 300:
             REQUESTS_SUCCESS.labels(PROTECTION_MODE, status).inc()
     return response
@@ -259,6 +262,11 @@ def get_data(item_id):
     HTTP_REQUESTS.labels(mode=mode, status=str(status)).inc()
     HTTP_DURATION.labels(mode=mode).observe(time.perf_counter() - start)
     return jsonify(id=item_id, value=value, mode=mode), status
+
+
+@app.get("/recommendations")
+def recommendations():
+    return jsonify(resilience.get_recommendations())
 
 
 @app.route("/health")

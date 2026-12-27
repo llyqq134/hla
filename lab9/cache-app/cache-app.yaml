@@ -14,13 +14,15 @@ spec:
     spec:
       containers:
         - name: cache-app
-          image: cache-app:lab8
+          image: cache-app:lab9
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
           env:
             - name: PROTECTION_MODE
-              value: "backpressure"
+              value: "none"
+            - name: RESILIENCE_MODE
+              value: "none"
             - name: RABBITMQ_HOST
               value: rabbitmq-service
             - name: RABBITMQ_USER
