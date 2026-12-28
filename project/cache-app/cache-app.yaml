@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cache-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cache-app
+  template:
+    metadata:
+      labels:
+        app: cache-app
+    spec:
+      containers:
+        - name: cache-app
+          image: cache-app:projectv1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PROTECTION_MODE
+              value: "none"
+            - name: RESILIENCE_MODE
+              value: "none"
+            - name: RABBITMQ_HOST
+              value: rabbitmq-service
+            - name: RABBITMQ_USER
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-secret
+                  key: user
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-secret
+                  key: password
+            - name: REDIS_HOST
+              value: "redis"
+            - name: CACHE_TTL
+              value: "120"
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: dbsecret
+                  key: user
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dbsecret
+                  key: password
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: dbsecret
+                  key: name
+            - name: DATABASE_URL
+              value: "postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres-service:5432/$(POSTGRES_DB)"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 1
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cache-app-service
+  labels:
+    app: cache-app
+spec:
+  selector:
+    app: cache-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+---

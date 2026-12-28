@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cache-app
+  labels:
+    release: prometheus
+spec:
+  selector:
+    matchExpressions:
+    - key: app 
+      operator: In 
+      values:
+        - cache-app 
+        - cache-app-worker
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 5s
